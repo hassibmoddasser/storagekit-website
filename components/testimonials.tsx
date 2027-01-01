@@ -1,9 +1,7 @@
-"use client";
-
+import { siteConfig } from "@/config/site";
 import { cn } from "@/utils/cn";
 import type { StoreRating } from "@/utils/store-rating";
-import { Pause, Play, Star } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Star } from "lucide-react";
 import SectionHeading from "./primitives/section-heading";
 
 const testimonials = [
@@ -55,8 +53,8 @@ const testimonials = [
   },
 ];
 
-const rows = [testimonials.slice(0, 5), testimonials.slice(5)];
-
+const split = Math.ceil(testimonials.length / 2);
+const rows = [testimonials.slice(0, split), testimonials.slice(split)];
 const palette = [
   "from-teal-500/30 to-sky-500/30",
   "from-violet-500/30 to-fuchsia-500/30",
@@ -65,136 +63,104 @@ const palette = [
   "from-sky-500/30 to-indigo-500/30",
 ];
 
-function initials(name: string) {
-  return name
+function ReviewCard({
+  name,
+  quote,
+  color,
+}: {
+  name: string;
+  quote: string;
+  color: string;
+}) {
+  const initials = name
     .split(" ")
-    .map((p) => p[0])
     .slice(0, 2)
+    .map((part) => part[0])
     .join("")
     .toUpperCase();
-}
 
-function hashName(name: string) {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-  return h;
-}
-
-function ReviewCard({
-  testimonial,
-}: {
-  testimonial: (typeof testimonials)[number];
-}) {
-  const grad = palette[hashName(testimonial.name) % palette.length];
   return (
-    <li className="border-border bg-muted/30 mr-4 flex h-36 w-72 shrink-0 flex-col justify-between rounded-xl border p-4 sm:w-76">
-      <div>
-        <span className="sr-only">Rated 5 out of 5.</span>
-        <div className="flex gap-0.5" aria-hidden>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <Star key={i} size={11} className="fill-amber-400 text-amber-400" />
-          ))}
-        </div>
-        <blockquote className="text-foreground/85 mt-2.5 line-clamp-3 text-sm leading-relaxed">
-          &ldquo;{testimonial.quote}&rdquo;
-        </blockquote>
+    <li className="border-border bg-background flex w-[min(19rem,calc(100vw-4rem))] shrink-0 flex-col rounded-xl border p-4">
+      <div role="img" aria-label="Rated 5 out of 5" className="flex gap-0.5">
+        {Array.from({ length: 5 }, (_, i) => (
+          <Star key={i} size={12} className="fill-amber-400 text-amber-400" />
+        ))}
       </div>
-
-      <div className="flex items-center gap-2.5">
+      <blockquote className="text-foreground/85 mt-2.5 flex-1 text-sm leading-relaxed">
+        &ldquo;{quote}&rdquo;
+      </blockquote>
+      <div className="mt-4 flex items-center gap-2.5">
         <span
           aria-hidden
           className={cn(
-            "border-border/60 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-gradient-to-br text-[10px] font-semibold tracking-wider",
-            grad,
+            "border-border/60 grid size-7 shrink-0 place-items-center rounded-full border bg-linear-to-br text-[10px] font-semibold tracking-wider",
+            color,
           )}
         >
-          {initials(testimonial.name)}
+          {initials}
         </span>
-        <p className="text-foreground truncate text-xs font-medium">
-          {testimonial.name}
-        </p>
+        <p className="text-xs font-medium">{name}</p>
       </div>
     </li>
   );
 }
 
-/* Each card carries its own right margin rather than the track using `gap`,
-   so one copy of the list is exactly half the track and translating by -50%
-   loops without a seam. */
-function MarqueeRow({
-  items,
-  reverse = false,
-  paused,
-}: {
-  items: typeof testimonials;
-  reverse?: boolean;
-  paused: boolean;
-}) {
-  return (
-    <div className="overflow-hidden">
-      <div
-        className={cn(
-          "flex w-max motion-reduce:animate-none",
-          reverse ? "animate-marquee-reverse" : "animate-marquee",
-          paused && "[animation-play-state:paused]",
-        )}
-      >
-        <ul className="flex">
-          {items.map((t) => (
-            <ReviewCard key={t.name} testimonial={t} />
-          ))}
-        </ul>
-        <ul className="flex" aria-hidden>
-          {items.map((t) => (
-            <ReviewCard key={t.name} testimonial={t} />
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
-
 export default function Testimonials({ rating }: { rating: StoreRating }) {
-  const [paused, setPaused] = useState(false);
-
   return (
-    <section id="testimonials" className="scroll-mt-24 py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-6">
+    <section
+      id="testimonials"
+      className="border-border/70 bg-muted/20 scroll-mt-16 border-y py-16 lg:py-20"
+    >
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <SectionHeading
-          label="From the Web Store"
-          heading="Loved by developers"
-          description={`${rating.value} from all ${rating.count} ratings on the Chrome Web Store.`}
+          align="left"
+          label="Reviews"
+          heading="What developers say."
         />
-      </div>
+        <a
+          href={siteConfig.links.chromeWebStore}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-muted-foreground hover:text-foreground mt-3 inline-flex items-center gap-1.5 text-sm transition-colors"
+        >
+          {rating.value} from {rating.count} ratings on the Chrome Web Store
+          <ArrowUpRight aria-hidden size={15} />
+        </a>
+        <div
+          role="region"
+          aria-label="Chrome Web Store reviews"
+          tabIndex={0}
+          className="group/reviews mt-8 space-y-4 overflow-clip focus-visible:[mask-image:none] motion-safe:[mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:overflow-x-auto"
+        >
+          {rows.map((reviews, row) => {
+            const cards = reviews.map((review, index) => (
+              <ReviewCard
+                key={review.name}
+                {...review}
+                color={palette[(index + row * 2) % palette.length]}
+              />
+            ));
 
-      <div className="mx-auto mt-12 max-w-6xl px-6">
-        <div className="space-y-4 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
-          {rows.map((items, i) => (
-            <MarqueeRow
-              key={i}
-              items={items}
-              reverse={i === 1}
-              paused={paused}
-            />
-          ))}
-        </div>
-
-        {/* WCAG 2.2.2: motion that runs longer than five seconds needs a
-            control that does not depend on hovering. */}
-        <div className="mt-6 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-pressed={paused}
-            className="text-muted-foreground hover:text-foreground border-border/70 hover:bg-muted inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors"
-          >
-            {paused ? (
-              <Play size={12} aria-hidden />
-            ) : (
-              <Pause size={12} aria-hidden />
-            )}
-            {paused ? "Resume reviews" : "Pause reviews"}
-          </button>
+            return (
+              <div
+                key={row}
+                className={cn(
+                  "flex w-max group-focus-within/reviews:[animation-play-state:paused] hover:[animation-play-state:paused]",
+                  row === 0
+                    ? "motion-safe:animate-marquee"
+                    : "motion-safe:animate-marquee-reverse",
+                )}
+              >
+                <ul className="flex gap-4 pr-4">{cards}</ul>
+                <ul
+                  aria-hidden
+                  className="flex gap-4 pr-4 motion-reduce:hidden"
+                >
+                  {cards}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

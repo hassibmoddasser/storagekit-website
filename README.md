@@ -37,13 +37,15 @@ npm run format    # Format code with Prettier
 app/
 ├── privacy/          # Privacy policy page
 ├── globals.css       # Global styles and animations
-├── layout.tsx        # Root layout with shared header
-└── page.tsx          # Home page
+├── layout.tsx        # Root layout with shared header and footer
+└── page.tsx          # Marketing homepage
 components/           # Reusable UI components
 assets/               # Static assets (logo, icons)
 config/               # App configuration (fonts, etc.)
 utils/                # Utility functions (cn, etc.)
 ```
+
+The homepage uses real extension captures from [assets/screenshots](./assets/screenshots). Update the light and dark versions together when the extension UI changes.
 
 ## License
 

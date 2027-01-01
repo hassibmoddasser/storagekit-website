@@ -14,11 +14,55 @@ import {
   X,
 } from "lucide-react";
 import Image from "next/image";
+import BrowserFrame from "./primitives/browser-frame";
 import ThemedScreenshot from "./primitives/themed-screenshot";
 
+const page = { light: pageLight, dark: pageDark };
 const panel = { light: panelLight, dark: panelDark };
 const panelAlt =
   "The StorageKit side panel docked beside the page, listing local storage with type icons, a JWT expiry, feature-flag toggles, and the snapshot bar";
+
+export function SidePanelPreview() {
+  return (
+    <div className="@container relative isolate mx-auto w-full max-w-[31rem]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-[35%] -inset-y-[15%] -z-10"
+      >
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--color-lime-400),transparent_68%)] opacity-25 dark:opacity-[0.14]" />
+        <div className="bg-grid mask-radial absolute inset-0" />
+      </div>
+
+      <div
+        aria-hidden
+        className="absolute inset-y-[8%] right-10 left-0 hidden opacity-80 @min-[27rem]:block"
+      >
+        <BrowserFrame
+          url="app.northwind.dev"
+          className="flex h-full flex-col"
+          innerClassName="flex-1"
+        >
+          <ThemedScreenshot
+            src={page}
+            alt=""
+            sizes="580px"
+            className="object-left"
+          />
+        </BrowserFrame>
+      </div>
+
+      <div className="relative mx-auto aspect-3/5 w-full max-w-[360px] overflow-hidden rounded-2xl shadow-[0_24px_64px_-20px_rgba(0,0,0,0.24)] ring-1 ring-black/10 @min-[27rem]:mr-0 @min-[27rem]:w-[72%] dark:shadow-black/60 dark:ring-white/15">
+        <ThemedScreenshot
+          src={panel}
+          alt={panelAlt}
+          sizes="(max-width: 400px) calc(100vw - 40px), 360px"
+          priority
+          unoptimized
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function HeroBrowser() {
   return (
@@ -71,7 +115,7 @@ export default function HeroBrowser() {
         <div className="grid grid-cols-[760fr_360fr] gap-2 bg-zinc-100 p-2 pt-1 dark:bg-zinc-800">
           <div className="relative aspect-[760/600] overflow-hidden rounded-lg ring-1 ring-black/5 dark:ring-white/10">
             <ThemedScreenshot
-              src={{ light: pageLight, dark: pageDark }}
+              src={page}
               alt="An example store dashboard open in Chrome"
               sizes="680px"
             />

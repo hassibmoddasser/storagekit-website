@@ -25,16 +25,35 @@ export default function SectionHeading({
     >
       {/* text-foreground/75 rather than muted-foreground: at 11px on a tinted
           pill, zinc-500 lands just under 4.5:1. */}
-      <span className="border-border/70 bg-muted/60 text-foreground/75 inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-medium tracking-[0.12em] uppercase">
+      <span
+        className={cn(
+          "inline-flex items-center text-[11px] font-medium tracking-[0.12em] uppercase",
+          align === "left"
+            ? "text-accent-text font-mono"
+            : "border-border/70 bg-muted/60 text-foreground/75 rounded-full border px-3 py-1",
+        )}
+      >
         {label}
       </span>
 
-      <h2 className="mt-5 text-2xl font-semibold tracking-tight text-balance md:text-4xl">
+      <h2
+        className={cn(
+          "font-semibold tracking-tight text-balance",
+          align === "left"
+            ? "mt-3 text-3xl leading-[1.12] tracking-[-0.045em] md:text-[2.5rem]"
+            : "mt-5 text-2xl md:text-4xl",
+        )}
+      >
         {heading}
       </h2>
 
       {description && (
-        <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-base text-pretty md:text-lg">
+        <p
+          className={cn(
+            "text-muted-foreground mt-4 max-w-xl text-base text-pretty",
+            align === "left" ? "leading-relaxed" : "mx-auto md:text-lg",
+          )}
+        >
           {description}
         </p>
       )}

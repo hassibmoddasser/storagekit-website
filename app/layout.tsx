@@ -90,7 +90,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      className="motion-safe:scroll-smooth"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body
         className={cn(
           geistSans.variable,
@@ -114,7 +119,7 @@ export default function RootLayout({
             Skip to content
           </a>
 
-          <div className="bg-background overflow-x-hidden">
+          <div className="bg-background overflow-x-clip">
             <Header />
             {children}
 

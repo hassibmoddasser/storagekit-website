@@ -89,6 +89,17 @@ body {
   font-feature-settings: "ss01", "cv11";
 }
 
+html:has(#mobile-menu[open]) {
+  overflow: hidden;
+}
+
+@layer base {
+  :where(a, button, summary, textarea, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 3px;
+  }
+}
+
 h1,
 h2,
 h3 {
@@ -111,6 +122,17 @@ samp,
 }
 
 /* ---------- Animations ---------- */
+
+@theme {
+  --animate-marquee: review-scroll 50s linear infinite;
+  --animate-marquee-reverse: review-scroll 50s linear -5s infinite reverse;
+
+  @keyframes review-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
 
 @keyframes float-orb {
   0%,
@@ -140,43 +162,6 @@ samp,
   animation: float-orb 18s ease-in-out infinite 5s;
 }
 
-/* Review marquee — two rows drifting in opposite directions. Each track holds
-   the list twice, so translating by half its width loops seamlessly. */
-@theme {
-  --animate-marquee: marquee 50s linear infinite;
-  --animate-marquee-reverse: marquee-reverse 50s linear infinite;
-
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
-  }
-
-  @keyframes marquee-reverse {
-    from {
-      transform: translateX(-50%);
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
-}
-
-@property --shimmer-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes shimmer-rotate {
-  to {
-    --shimmer-angle: 360deg;
-  }
-}
-
 .btn-shine {
   position: relative;
   overflow: hidden;
@@ -198,32 +183,6 @@ samp,
 
 .btn-shine:hover::after {
   transform: translateX(100%);
-}
-
-.shimmer-pill {
-  position: relative;
-  isolation: isolate;
-}
-
-.shimmer-pill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--shimmer-angle),
-    var(--border) 0%,
-    var(--accent) 15%,
-    var(--border) 30%,
-    var(--border) 100%
-  );
-  animation: shimmer-rotate 3s linear infinite;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  z-index: -1;
 }
 
 /* ---------- DevTools-native design language ---------- */
@@ -305,32 +264,6 @@ samp,
   background: color-mix(in oklab, var(--foreground) 18%, transparent);
 }
 
-/* Hero key field. Text renders from data-t so crawlers don't index it as copy. */
-.key-field [data-t]::before {
-  content: attr(data-t);
-}
-
-.key-write {
-  border-radius: 3px;
-  animation: key-write 7s ease-in-out infinite;
-}
-
-@keyframes key-write {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-    background-color: transparent;
-    box-shadow: none;
-  }
-  68%,
-  86% {
-    opacity: 1;
-    background-color: color-mix(in oklab, var(--accent) 16%, transparent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 16%, transparent);
-  }
-}
-
 /* Accordion (FAQ) — content-visibility for smooth open/close */
 details.acc summary {
   list-style: none;
@@ -371,7 +304,7 @@ details.acc .acc-body > div {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     scroll-behavior: auto !important;
   }
 }

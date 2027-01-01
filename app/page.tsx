@@ -3,11 +3,10 @@ import CTA from "@/components/cta";
 import FAQ from "@/components/faq";
 import Hero from "@/components/hero";
 import HowItWorks from "@/components/how-it-works";
-import Showcase from "@/components/showcase";
 import Support from "@/components/support";
 import Testimonials from "@/components/testimonials";
-import TrustStrip from "@/components/trust-strip";
 import UseCases from "@/components/use-cases";
+import WorksIn from "@/components/works-in";
 import { siteConfig } from "@/config/site";
 import { getStoreRating } from "@/utils/store-rating";
 
@@ -48,14 +47,13 @@ export default async function Home() {
       />
       <main id="main">
         <Hero rating={rating} />
-        <TrustStrip rating={rating} />
+        <WorksIn />
         <HowItWorks />
-        <Showcase />
-        <Comparison />
         <UseCases />
+        <Comparison />
         <Testimonials rating={rating} />
-        <Support />
         <FAQ />
+        <Support />
         <CTA />
       </main>
     </>

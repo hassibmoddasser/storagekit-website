@@ -2,13 +2,13 @@ import { siteConfig } from "@/config/site";
 import Image from "next/image";
 
 import ctaImg from "@/assets/screenshots/feature-snapshots-dark.jpg";
-import AddToBrowser from "./add-to-browser";
+import AddToBrowser, { UnsupportedNote } from "./add-to-browser";
 import ButtonLink from "./primitives/button";
 
 export default function CTA() {
   return (
     <section className="py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
         {/* Dark in both themes. The captures are of the panel's dark UI, so a
             dark band is the one surface where they don't need a well to stop
             reading as holes — and it gives the page a full stop before the
@@ -26,12 +26,12 @@ export default function CTA() {
           <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
             <div className="text-center lg:text-left">
               <h2 className="text-3xl font-semibold tracking-tight text-balance text-white md:text-4xl">
-                Keep your storage <span className="text-lime-400">open</span>.
+                Get StorageKit <span className="text-lime-400">for free.</span>
               </h2>
 
               <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-pretty text-zinc-400 md:text-lg lg:mx-0">
-                Free and fully local. Built by a developer who got tired of
-                digging through the Application panel.
+                Open it from your toolbar or dock it beside your page. Your data
+                stays in your browser.
               </p>
 
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center lg:justify-start">
@@ -39,24 +39,24 @@ export default function CTA() {
                   href={siteConfig.links.chromeWebStore}
                   external
                   onDark
-                  className="w-full sm:w-auto"
+                  className="h-11 w-full sm:w-auto"
                 >
-                  <AddToBrowser iconSize={18} suffix=", it's free" />
+                  <AddToBrowser iconSize={18} />
                 </ButtonLink>
                 <ButtonLink
-                  href="/changelog"
+                  href={`/changelog?v=${siteConfig.version}`}
                   variant="secondary"
                   onDark
-                  className="w-full sm:w-auto"
+                  className="h-11 w-full sm:w-auto"
                 >
                   What&apos;s new in {siteConfig.version}
                 </ButtonLink>
               </div>
 
-              {/* zinc-500 lands at 4.04:1 on zinc-900 — under AA at this size. */}
-              <p className="mt-4 text-xs text-balance text-zinc-400">
-                No signup · No config · Works on any site you can open
-              </p>
+              <div className="mt-4 text-xs text-zinc-400 [&_p]:text-amber-400">
+                No account or setup required.
+                <UnsupportedNote />
+              </div>
             </div>
 
             {/* Hidden on phones: at ~294px wide the panel UI is unreadable. */}

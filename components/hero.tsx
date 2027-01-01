@@ -1,87 +1,59 @@
 import { siteConfig } from "@/config/site";
 import type { StoreRating } from "@/utils/store-rating";
-import { ArrowRight, PanelRight, Star } from "lucide-react";
-
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
 import AddToBrowser, { UnsupportedNote } from "./add-to-browser";
-import HeroBackdrop from "./hero-backdrop";
-import HeroBrowser from "./hero-browser";
+import { SidePanelPreview } from "./hero-browser";
 import ButtonLink from "./primitives/button";
-import WorksIn from "./works-in";
+import TrustStrip from "./trust-strip";
 
 export default function Hero({ rating }: { rating: StoreRating }) {
   return (
-    <section className="relative pt-24 pb-16 md:pt-36 md:pb-24">
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-        <HeroBackdrop />
-      </div>
+    <section id="hero" className="relative isolate overflow-hidden">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 sm:px-6 sm:py-12 md:grid-cols-[1.05fr_1fr] md:gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:pt-30 lg:pb-14">
+        <div className="relative z-10 text-center md:text-left">
+          <Link
+            href={`/changelog?v=${siteConfig.version}`}
+            className="group border-border bg-background hover:border-accent/50 inline-flex items-center gap-2.5 rounded-full border py-1.5 pr-2.5 pl-3.5 text-xs font-medium transition-colors"
+          >
+            <span className="text-accent-text font-mono">
+              v{siteConfig.version}
+            </span>
+            <span className="bg-border h-3.5 w-px" aria-hidden />
+            Now with a side panel
+            <ChevronRight
+              aria-hidden
+              size={14}
+              className="text-muted-foreground transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-6 text-center">
-        {/* Rating pill */}
-        <a
-          href={siteConfig.links.chromeWebStore}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="shimmer-pill bg-background group inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs"
-        >
-          <span className="flex items-center gap-0.5" aria-hidden>
-            {Array.from({ length: 5 }).map((_, i) => (
-              <Star
-                key={i}
-                size={12}
-                className="fill-amber-400 text-amber-400"
-              />
-            ))}
-          </span>
-          <span className="text-foreground font-medium">{rating.value}</span>
-          <span className="bg-border h-3 w-px" aria-hidden />
-          <span className="text-muted-foreground group-hover:text-foreground transition-colors">
-            from {rating.count} ratings
-            <span className="hidden sm:inline"> on the Chrome Web Store</span>
-          </span>
-          <ArrowRight
-            size={12}
-            aria-hidden
-            className="text-muted-foreground -ml-0.5 transition-transform group-hover:translate-x-0.5"
-          />
-        </a>
+          <h1 className="mt-6 text-[clamp(1.875rem,10vw,4.25rem)] leading-[1.04] font-bold tracking-[-0.055em] md:text-[min(5.35vw,4rem)]">
+            Browser storage,{" "}
+            <span className="text-accent-text-lg block">without DevTools.</span>
+          </h1>
 
-        <h1 className="mx-auto mt-8 max-w-3xl text-4xl leading-[1.1] font-bold tracking-tight md:text-6xl md:leading-[1.05]">
-          <span className="text-accent-text-lg">Browser storage</span>, without
-          opening DevTools
-        </h1>
+          <p className="text-muted-foreground mx-auto mt-5 max-w-[30rem] text-base leading-relaxed text-pretty md:mx-0 lg:text-lg">
+            Inspect and edit <code>localStorage</code>,{" "}
+            <code>sessionStorage</code>, and cookies in one panel beside your
+            page. Take a snapshot and restore it anytime.
+          </p>
 
-        <p className="text-muted-foreground mx-auto mt-6 max-w-xl text-base leading-relaxed md:text-lg">
-          A free Chrome extension to inspect, edit, and snapshot{" "}
-          <code className="text-foreground font-mono text-[0.92em]">
-            localStorage
-          </code>
-          ,{" "}
-          <code className="text-foreground font-mono text-[0.92em]">
-            sessionStorage
-          </code>
-          , and cookies, in a panel that docks right beside your page.
-        </p>
+          <div className="mt-7 flex flex-col items-center gap-3 md:items-start lg:mt-8">
+            <ButtonLink
+              href={siteConfig.links.chromeWebStore}
+              external
+              className="h-12 px-6 text-[15px] max-sm:w-full"
+            >
+              <AddToBrowser iconSize={19} suffix=", it's free" />
+            </ButtonLink>
+            <UnsupportedNote />
+          </div>
 
-        {/* CTA cluster */}
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <ButtonLink href={siteConfig.links.chromeWebStore} external>
-            <AddToBrowser iconSize={16} suffix=", it's free" />
-          </ButtonLink>
-          <ButtonLink href="#features" variant="secondary">
-            <PanelRight size={16} aria-hidden />
-            See what it does
-          </ButtonLink>
+          <TrustStrip rating={rating} />
         </div>
 
-        <div className="mt-4 flex flex-col items-center gap-2.5">
-          <UnsupportedNote />
-          <WorksIn />
-        </div>
-
-        {/* Product showcase */}
-        <div className="relative mt-16 md:mt-20">
-          <HeroBrowser />
-        </div>
+        <SidePanelPreview />
       </div>
     </section>
   );

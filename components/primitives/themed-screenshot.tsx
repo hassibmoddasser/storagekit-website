@@ -13,12 +13,14 @@ export default function ThemedScreenshot({
   alt,
   sizes,
   priority,
+  unoptimized,
   className,
 }: {
   src: ThemedSrc;
   alt: string;
   sizes: string;
   priority?: boolean;
+  unoptimized?: boolean;
   className?: string;
 }) {
   return (
@@ -29,6 +31,7 @@ export default function ThemedScreenshot({
         fill
         sizes={sizes}
         priority={priority}
+        unoptimized={unoptimized}
         className={cn("object-cover dark:hidden", className)}
       />
       <Image
@@ -37,6 +40,7 @@ export default function ThemedScreenshot({
         fill
         sizes={sizes}
         priority={priority}
+        unoptimized={unoptimized}
         className={cn("hidden object-cover dark:block", className)}
       />
     </>

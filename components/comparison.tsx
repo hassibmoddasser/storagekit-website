@@ -1,6 +1,9 @@
+"use client";
+
 import {
   Braces,
   Camera,
+  ChevronDown,
   Cookie,
   CopyX,
   Database,
@@ -14,6 +17,7 @@ import {
   TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
 
 import { cn } from "@/utils/cn";
 import SectionHeading from "./primitives/section-heading";
@@ -40,7 +44,7 @@ const rows: Row[] = [
   {
     icon: PanelRight,
     label: "Where it lives",
-    storagekit: { tone: "good", text: "Docked side panel" },
+    storagekit: { tone: "good", text: "Popup or side panel" },
     application: { tone: "neutral", text: "Inside DevTools" },
     others: { tone: "neutral", text: "Popup window" },
   },
@@ -61,7 +65,7 @@ const rows: Row[] = [
   {
     icon: KeyRound,
     label: "JWT decoding",
-    storagekit: { tone: "good", text: "Automatic, with algorithm" },
+    storagekit: { tone: "good", text: "Built in, with expiry" },
     application: { tone: "weak", text: "No" },
     others: { tone: "weak", text: "Rarely" },
   },
@@ -132,15 +136,15 @@ const rows: Row[] = [
 
 const toneClass: Record<Tone, string> = {
   good: "bg-lime-500/10 text-lime-700 dark:text-lime-300",
-  neutral: "bg-muted text-foreground/75",
-  weak: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+  neutral: "text-foreground/80",
+  weak: "text-muted-foreground",
 };
 
 function Pill({ cell }: { cell: Cell }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium",
+        "inline-flex items-center rounded-md px-2 py-1 text-right text-xs font-medium md:text-center lg:text-[13px]",
         toneClass[cell.tone],
       )}
     >
@@ -150,26 +154,30 @@ function Pill({ cell }: { cell: Cell }) {
 }
 
 export default function Comparison() {
+  const [expanded, setExpanded] = useState(false);
+  const visibleRows = expanded ? rows : rows.slice(0, 5);
+
   return (
-    <section id="compare" className="scroll-mt-24 py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-6">
+    <section id="compare" className="scroll-mt-16 py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <SectionHeading
-          label="Why StorageKit"
-          heading="How it compares to the alternatives"
-          description="The Application panel can read your storage, and for a quick look it's fine. Here is where the three options actually differ."
+          align="left"
+          label="Comparison"
+          heading="Where StorageKit fits."
+          description="Use StorageKit for everyday edits and snapshots. Keep Chrome DevTools handy for IndexedDB and Cache Storage."
         />
 
         {/* Stacked cards on narrow screens. A min-width table there forces the
             whole page to scroll sideways, and squeezing the columns instead
             wraps every label onto five lines. */}
-        <ul className="mt-12 space-y-3 md:hidden">
-          {rows.map((row) => {
+        <ul
+          id="comparison-mobile"
+          className="divide-border border-border mt-8 divide-y border-y md:hidden"
+        >
+          {visibleRows.map((row) => {
             const Icon = row.icon;
             return (
-              <li
-                key={row.label}
-                className="border-border bg-muted/30 rounded-xl border p-4"
-              >
+              <li key={row.label} className="py-4">
                 <div className="flex items-start gap-2.5">
                   <Icon
                     size={15}
@@ -178,7 +186,7 @@ export default function Comparison() {
                   />
                   <h3 className="text-sm font-medium">{row.label}</h3>
                 </div>
-                <dl className="mt-3 space-y-2 text-xs">
+                <dl className="mt-2 text-xs">
                   <div className="flex items-center justify-between gap-3">
                     <dt className="text-foreground font-medium">StorageKit</dt>
                     <dd>
@@ -203,7 +211,10 @@ export default function Comparison() {
           })}
         </ul>
 
-        <div className="border-border bg-background mt-12 hidden overflow-hidden rounded-2xl border md:block">
+        <div
+          id="comparison-table"
+          className="border-border bg-background mt-10 hidden overflow-hidden rounded-2xl border md:block"
+        >
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">
               StorageKit compared with the Chrome Application panel and other
@@ -215,7 +226,7 @@ export default function Comparison() {
                   scope="col"
                   className="text-foreground/75 px-6 py-4 text-[11px] font-medium tracking-[0.12em] uppercase"
                 >
-                  What you get
+                  Feature
                 </th>
                 <th
                   scope="col"
@@ -227,7 +238,7 @@ export default function Comparison() {
                   scope="col"
                   className="text-foreground/75 px-6 py-4 text-center text-[11px] font-medium tracking-[0.12em] uppercase"
                 >
-                  Application panel
+                  Chrome DevTools
                 </th>
                 <th
                   scope="col"
@@ -238,7 +249,7 @@ export default function Comparison() {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => {
+              {visibleRows.map((row) => {
                 const Icon = row.icon;
                 return (
                   <tr
@@ -274,10 +285,31 @@ export default function Comparison() {
           </table>
         </div>
 
-        <p className="text-muted-foreground mx-auto mt-6 max-w-2xl text-center text-xs">
-          Extensions vary widely, so that column describes what is common rather
-          than any one product.
-        </p>
+        <div className="mt-5 flex flex-col-reverse items-center justify-between gap-4 sm:flex-row">
+          <p className="text-muted-foreground text-center text-xs sm:text-left">
+            Other extensions vary. This column shows common behavior.
+          </p>
+          <button
+            type="button"
+            aria-controls="comparison-table comparison-mobile"
+            aria-expanded={expanded}
+            onClick={() => {
+              if (expanded)
+                document.getElementById("compare")?.scrollIntoView();
+              setExpanded(!expanded);
+            }}
+            className="border-border hover:bg-muted inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium transition-colors"
+          >
+            {expanded
+              ? "Show fewer features"
+              : `Compare all ${rows.length} features`}
+            <ChevronDown
+              size={15}
+              aria-hidden
+              className={cn("transition-transform", expanded && "rotate-180")}
+            />
+          </button>
+        </div>
       </div>
     </section>
   );

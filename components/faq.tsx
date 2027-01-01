@@ -1,4 +1,5 @@
-import { ChevronRight } from "lucide-react";
+import { siteConfig } from "@/config/site";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 import SectionHeading from "./primitives/section-heading";
 
 const faqs: {
@@ -9,17 +10,17 @@ const faqs: {
   {
     question: "How is this different from Chrome's Application panel?",
     answer:
-      "The Application panel can read and edit your storage, and for a quick look it's fine. StorageKit adds the parts it doesn't have: snapshots you can restore after a logout, automatic JWT decoding, a real nested-JSON editor, search that matches values and not just key names, and all three storage types in one list. It also stays docked beside your page instead of taking over half your window. Application still wins on IndexedDB and Cache Storage, which StorageKit doesn't cover yet.",
+      "Both can read and edit storage. StorageKit puts local storage, session storage, and cookies in one searchable list. It also adds restorable snapshots, JWT decoding, and a nested JSON editor. For IndexedDB and Cache Storage, use DevTools.",
   },
   {
     question: "Why does it need access to all websites?",
     answer:
-      "Reading localStorage and sessionStorage requires a content script running in the page's own context, and that page could be any site you're debugging, so the manifest declares <all_urls>. Chrome shows this as “Read and change all your data on all websites” at install. StorageKit reads storage and cookies, and nothing else: there are no network calls anywhere in the code, so nothing it reads can leave your machine.",
+      "Chrome groups the permissions needed to read and edit storage on any site under “Read and change all your data on all websites.” StorageKit works on the site in your current tab while the extension is open.",
   },
   {
     question: "Where do I find it after installing?",
     answer:
-      "Click the puzzle-piece icon in the Chrome toolbar and pin StorageKit, since Chrome hides new extensions there by default. Then click the icon for a quick look, or choose “Open in side panel” to dock it next to your page. One caveat: any tab you had open before installing needs a refresh before the extension can read it.",
+      "Open the puzzle-piece menu in the Chrome toolbar and pin StorageKit. Click its icon for a quick look or choose “Open in side panel” to keep it beside your page. Refresh any tabs that were open before you installed it.",
   },
   {
     question: "Is StorageKit free?",
@@ -30,17 +31,18 @@ const faqs: {
   {
     question: "Does it work on other browsers?",
     answer:
-      "It works on Chrome and all Chromium-based browsers: Edge, Brave, Arc, Opera, Vivaldi, and the rest. On Edge, the Chrome Web Store first shows an “Allow extensions from other stores” button. Click it once, then install as usual. Firefox and Safari aren't supported yet, but both are coming soon.",
+      "StorageKit works on desktop Chrome and Chromium browsers including Edge, Brave, Arc, Opera, and Vivaldi. Edge may ask you to allow extensions from other stores. The side panel requires browser support. Firefox and Safari aren't supported yet.",
   },
   {
     question: "Is my data sent anywhere?",
     answer:
-      "No. Everything stays in your browser. Zero analytics, zero tracking, zero network calls. Your data never leaves your machine.",
+      "No. The extension runs on your device, with no tracking or analytics. StorageKit never sends your storage data to a server. Read the privacy policy for more detail.",
+    link: { text: "privacy policy", href: "/privacy" },
   },
   {
     question: "How are snapshots stored?",
     answer:
-      "In the extension's own local storage, so they persist across sessions on this machine. They don't sync across devices, and clearing browser data clears them, so export anything you can't afford to lose as a JSON file.",
+      "Snapshots stay in the extension's local storage on this device. They don't sync and uninstalling the extension removes them. You can export and import snapshots as JSON. Keep those files private, as they can contain sensitive data.",
   },
   {
     question: "Can I use it on any website?",
@@ -61,30 +63,31 @@ const jsonLd = {
 
 export default function FAQ() {
   return (
-    <section id="faq" className="scroll-mt-24 py-16 md:py-24">
+    <section id="faq" className="scroll-mt-16 py-16 lg:py-24">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <div className="mx-auto max-w-3xl px-6">
-        <SectionHeading
-          label="Answers"
-          heading="Frequently asked questions"
-          description="Everything worth knowing before you install."
-        />
+      <div className="mx-auto grid max-w-6xl items-start gap-8 px-5 sm:px-6 lg:grid-cols-[1fr_1.65fr] lg:gap-16">
+        <div>
+          <SectionHeading
+            align="left"
+            label="FAQ"
+            heading="Frequently asked questions"
+          />
+          <a
+            href={siteConfig.links.contact}
+            className="text-muted-foreground hover:text-foreground mt-4 inline-flex items-center gap-1.5 text-sm transition-colors"
+          >
+            Ask another question <ArrowUpRight size={16} aria-hidden />
+          </a>
+        </div>
 
-        <div className="border-border bg-muted/30 divide-border mt-12 divide-y overflow-hidden rounded-2xl border">
-          {faqs.map((faq, i) => (
-            <details key={i} className="acc group">
-              <summary className="hover:bg-muted/60 flex items-start justify-between gap-4 px-5 py-5 transition-colors">
-                <div className="flex items-start gap-3">
-                  <span className="text-syntax-comment mt-0.5 w-6 shrink-0 font-mono text-xs tabular-nums">
-                    Q{String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="text-foreground text-base font-medium tracking-tight">
-                    {faq.question}
-                  </span>
-                </div>
+        <div className="border-border divide-border divide-y border-y">
+          {faqs.map((faq) => (
+            <details key={faq.question} className="acc">
+              <summary className="hover:text-accent-text flex items-start justify-between gap-4 py-5 font-medium tracking-tight transition-colors">
+                {faq.question}
                 <ChevronRight
                   size={16}
                   aria-hidden
@@ -93,7 +96,7 @@ export default function FAQ() {
               </summary>
               <div className="acc-body">
                 <div>
-                  <p className="text-muted-foreground px-5 pt-1 pb-6 pl-14 text-[0.9375rem] leading-7">
+                  <p className="text-muted-foreground pr-6 pb-6 text-[0.9375rem] leading-7">
                     {faq.link ? (
                       <>
                         {faq.answer.split(faq.link.text)[0]}
